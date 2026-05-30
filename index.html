@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:linear-gradient(135deg,#ffe6e6,#fff5f5);
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:750px;
+}
+
+h1{
+    text-align:center;
+    color:#ff2e63;
+    animation:pop 1s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(0.8);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+.love-box{
+    text-align:center;
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.heart{
+    font-size:25px;
+    animation:beat 1s infinite;
+}
+
+@keyframes beat{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin-top:15px;
+    border-radius:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+textarea, input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+}
+
+button{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    background:#ff2e63;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#d81b60;
+}
+
+.problem-title{
+    font-weight:bold;
+    font-size:18px;
+}
+
+.solution{
+    background:#fff0f5;
+    padding:10px;
+    margin-top:8px;
+    border-left:4px solid #ff2e63;
+    border-radius:6px;
+}
+
+.meta{
+    font-size:12px;
+    color:gray;
+}
+
+.vote-btn{
+    width:auto;
+    padding:5px 10px;
+    margin-top:5px;
+    background:#ff2e63;
+    border:none;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Pour toi ❤️</h1>
+
+<div class="love-box">
+    <div class="heart">💖</div>
+    <p>Ce petit site est pour toi.  
+    Tu peux écrire tes problèmes et trouver des solutions 💕</p>
+</div>
+
+<div class="card">
+
+    <input id="username" placeholder="Ton prénom ❤️">
+    <textarea id="problem" placeholder="Écris ton problème..."></textarea>
+
+    <button onclick="addProblem()">Envoyer 💌</button>
+
+</div>
+
+<div id="posts"></div>
+
+</div>
+
+<script>
+
+let posts = [];
+let anonCounter = 1;
+
+function getUser(){
+    let name = document.getElementById("username").value.trim();
+
+    if(name === ""){
+        name = "Amour" + anonCounter;
+        anonCounter++;
+    }
+
+    return name;
+}
+
+function timeNow(){
+    return new Date().toLocaleString();
+}
+
+function addProblem(){
+
+    let text = document.getElementById("problem").value.trim();
+    let user = getUser();
+
+    if(text === ""){
+        alert("Écris quelque chose ❤️");
+        return;
+    }
+
+    posts.unshift({
+        user:user,
+        problem:text,
+        time:timeNow(),
+        solutions:[]
+    });
+
+    document.getElementById("problem").value="";
+    render();
+}
+
+function addSolution(index){
+
+    let input = document.getElementById("sol-"+index);
+    let value = input.value.trim();
+    let user = getUser();
+
+    if(value === ""){
+        alert("Écris une solution ❤️");
+        return;
+    }
+
+    posts[index].solutions.push({
+        user:user,
+        text:value,
+        votes:0
+    });
+
+    input.value="";
+    render();
+}
+
+function upvote(pIndex, sIndex){
+    posts[pIndex].solutions[sIndex].votes++;
+    render();
+}
+
+function render(){
+
+    let container = document.getElementById("posts");
+    container.innerHTML="";
+
+    posts.forEach((p,pIndex)=>{
+
+        let solutionsHTML = "";
+
+        let sorted = [...p.solutions].sort((a,b)=>b.votes-a.votes);
+
+        sorted.forEach((s)=>{
+
+            let realIndex = p.solutions.indexOf(s);
+
+            solutionsHTML += `
+            <div class="solution">
+                <b>${s.user}</b> : ${s.text}
+                <div class="meta">💖 ${s.votes}</div>
+                <button class="vote-btn" onclick="upvote(${pIndex},${realIndex})">J’aime</button>
+            </div>
+            `;
+        });
+
+        container.innerHTML += `
+        <div class="card">
+
+            <div class="problem-title">${p.problem}</div>
+
+            <div class="meta">👤 ${p.user} • 💌 ${p.time}</div>
+
+            <h4>💡 Solutions</h4>
+
+            ${solutionsHTML}
+
+            <input id="sol-${pIndex}" placeholder="Ajouter une solution ❤️">
+            <button onclick="addSolution(${pIndex})">Répondre 💕</button>
+
+        </div>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>
